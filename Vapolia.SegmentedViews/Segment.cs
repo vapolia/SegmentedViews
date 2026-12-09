@@ -13,7 +13,7 @@ public class Segment : BindableObject
     set => SetValue(ItemProperty, value);
   }
 
-  [TypeConverter(typeof(GridLengthTypeConverter))]
+  [TypeConverter(typeof(Microsoft.Maui.Converters.GridLengthTypeConverter))]
   public GridLength? Width
   {
     get => (GridLength?)GetValue(WidthProperty);

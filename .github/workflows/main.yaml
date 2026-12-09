@@ -1,55 +1,62 @@
+
 name: Publish To Nuget
 
 on:
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
-  #  pull_request:
-  #  push:
+  # pull_request:
+  # push:
   release:
     types: [published]
 
 jobs:
   build:
     name: Build
-    #Needs windows to build the windows version
     runs-on: windows-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
     env:
-      NUPKG_MAJOR: 1.0.9
+      NUPKG_MAJOR: 2.0.0
       DOTNET_CLI_TELEMETRY_OPTOUT: true
       DOTNET_NOLOGO: true
       PROJECT: Vapolia.SegmentedViews/Vapolia.SegmentedViews.csproj
-    #      CODESIGN_PFX: ${{ secrets.CODESIGN_PFX }}
+
     steps:
       - uses: actions/checkout@v4
-      
-      #Saves a nuget config
+
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.0.x
-      
-      #      - name: Install MAUI workload
-      #        run: dotnet workload install maui
+          dotnet-version: 11.0.x
 
       - name: Build
         shell: pwsh
         run: dotnet build -c Release $env:PROJECT
 
-      - name: Package & Publish NuGets
+      - name: Package
         shell: pwsh
-        env:
-          #required so if it contains special characters they are not interpreted by powershell
-          NUGET_AUTH_TOKEN: ${{secrets.NUGETAPIKEY}}
-          NUGET_TARGET: https://api.nuget.org/v3/index.json
         run: |
           $VERSION="$env:NUPKG_MAJOR-ci$env:GITHUB_RUN_ID"
           if ($env:GITHUB_EVENT_NAME -eq "release") {
-            $VERSION = $env:GITHUB_REF.Substring($env:GITHUB_REF.LastIndexOf('/') + 1)
+              $VERSION = $env:GITHUB_REF.Substring($env:GITHUB_REF.LastIndexOf('/') + 1)
           }
           echo "PACKAGE VERSION: $VERSION"
           New-Item -ItemType Directory -Force -Path ./artifacts
-          
           dotnet pack --no-build --output ./artifacts -c Release -p:PackageVersion=$VERSION $env:PROJECT
-          # needs to CD because nuget push can't find nuget packages with a linux style path
+
+      - name: NuGet Login (OIDC)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish NuGets
+        shell: pwsh
+        env:
+          NUGET_AUTH_TOKEN: ${{ steps.login.outputs.NUGET_API_KEY }}
+          NUGET_TARGET: https://api.nuget.org/v3/index.json
+        run: |
           cd ./artifacts
           dotnet nuget push *.nupkg --skip-duplicate -k $env:NUGET_AUTH_TOKEN -s $env:NUGET_TARGET

@@ -17,7 +17,7 @@ public class WidthDefinitionCollectionTypeConverter : TypeConverter
         if (strValue == null) 
             throw new InvalidOperationException($"Cannot convert \"{strValue}\" into {typeof(WidthDefinitionCollection)}");
     
-        var converter = new GridLengthTypeConverter();
+        var converter = new Microsoft.Maui.Converters.GridLengthTypeConverter();
         var definitions = strValue.Split(',').Select(length => (GridLength?)converter.ConvertFromInvariantString(length)).ToList();
         if(definitions.Any(d => d == null))
             throw new InvalidOperationException($"Cannot convert \"{strValue}\" into {typeof(WidthDefinitionCollection)}");
@@ -30,7 +30,7 @@ public class WidthDefinitionCollectionTypeConverter : TypeConverter
     {
         if (value is not WidthDefinitionCollection cdc)
             throw new NotSupportedException();
-        var converter = new GridLengthTypeConverter();
+        var converter = new Microsoft.Maui.Converters.GridLengthTypeConverter();
         return string.Join(", ", cdc.Select(cd => converter.ConvertToInvariantString(cd)));
     }
 }

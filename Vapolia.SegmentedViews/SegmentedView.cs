@@ -184,7 +184,7 @@ public class SegmentedView : View, ISegmentedView, IFontElement
   [TypeConverter(typeof(WidthDefinitionCollectionTypeConverter))]
   public WidthDefinitionCollection? WidthDefinitions { get => (WidthDefinitionCollection?)GetValue(WidthDefinitionsProperty); set => SetValue(WidthDefinitionsProperty, value); }
 
-  [TypeConverter(typeof(GridLengthTypeConverter))]
+  [TypeConverter(typeof(Microsoft.Maui.Converters.GridLengthTypeConverter))]
   public GridLength ItemsDefaultWidth { get => (GridLength)GetValue(ItemsDefaultWidthProperty); set => SetValue(ItemsDefaultWidthProperty, value); }
 
   #endregion
